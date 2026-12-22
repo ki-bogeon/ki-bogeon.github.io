@@ -164,6 +164,7 @@
     <button class="btn" id="bPdf">PDF 저장</button>
     <button class="btn ghost" id="bCopy">K2B 텍스트 복사</button>
     <button class="btn ghost sm" id="bRe">종합의견 다시 만들기</button>
+    <label id="dlWrap" class="hint" style="display:none;margin:0;align-items:center;gap:6px"><input type="checkbox" id="dlMode" style="width:auto"> 공유창 대신 파일로 받기 (폴라리스 등에서 열 때)</label>
     <span class="hint">노란 칸은 바로 고쳐 쓸 수 있어요</span>
    </div>
    <div class="paper"><div id="form" class="form"></div></div>
@@ -866,7 +867,7 @@ function save(blob,name){ const a=document.createElement('a'); a.href=URL.create
 let lastURL=null;
 async function deliver(blob,name){
   const file = (()=>{ try{ return new File([blob],name,{type:blob.type}); }catch(e){ return null; } })();
-  if (file && (isTouch||inKakao) && navigator.canShare && navigator.canShare({files:[file]})) {
+  if (file && (isTouch||inKakao) && !$('dlMode').checked && navigator.canShare && navigator.canShare({files:[file]})) {
     try { await navigator.share({files:[file], title:name}); return; }
     catch(e){ if (e && e.name==='AbortError') return; }
   }
@@ -874,12 +875,15 @@ async function deliver(blob,name){
   if (inKakao || isTouch) {
     if (lastURL) URL.revokeObjectURL(lastURL);
     lastURL=URL.createObjectURL(blob); $('hLink').href=lastURL; $('hLink').setAttribute('download',name);
-    $('hB').innerHTML = inKakao
+    $('hB').innerHTML = (isIOS && !inKakao)
+      ? `<b>${esc(name)}</b><br>위에 뜬 '다운로드'를 누르면 '파일' 앱의 <b>다운로드</b> 폴더에 저장돼요.<br>· 주소창 왼쪽(또는 오른쪽 위)의 <b>다운로드 표시(↓)</b> → 파일을 누르고 → 왼쪽 아래 <b>공유 버튼</b> → <b>Polaris Office</b>를 고르세요.<br>· 목록에 없으면 앱 줄 맨 끝 <b>더 보기</b>에서 찾을 수 있어요. 폴라리스 앱에서 '파일 열기 → 나의 iPhone → 다운로드'로 열어도 돼요.`
+      : inKakao
       ? `<b>${esc(name)}</b><br>카카오톡 안의 화면은 휴대폰에 따라 파일 저장을 막기도 해요.<br>· 아래 <b>다시 저장</b>을 길게 눌러 '다운로드' 또는 '링크 저장'을 골라 보세요.<br>· 그래도 안 되면 오른쪽 위 메뉴(⋮ 또는 ···)에서 <b>다른 브라우저로 열기</b>(또는 Safari·Chrome으로 열기)를 누른 뒤 다시 저장하세요.`
       : `<b>${esc(name)}</b><br>다운로드 폴더나 '파일' 앱에 저장됐어요. 안 보이면 아래 <b>다시 저장</b>을 눌러 주세요.`;
     $('help').style.display='flex';
   }
 }
+if (isIOS || isTouch) { $('dlWrap').style.display='flex'; $('dlMode').checked=LS.get('dlMode',false); $('dlMode').onchange=()=>LS.set('dlMode',$('dlMode').checked); }
 $('hClose').onclick=()=>{ $('help').style.display='none'; };
 async function makePdf(){
   if (!window.html2canvas || !window.jspdf) throw new Error('lib');
