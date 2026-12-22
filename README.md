@@ -1,1 +1,4 @@
-# ki-bogeon.github.io
+# 보건관리 상태보고서 작성기
+
+케이아이 안전보건기술원 직원용 보건관리 상태보고서 작성 도구입니다.
+주소: https://ki-bogeon.github.io
