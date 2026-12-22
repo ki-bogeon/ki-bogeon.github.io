@@ -127,7 +127,7 @@
    </div>
 
    <div class="panel">
-    <h2>② 보건관리상태 <small>전월 기준 · 빈칸은 양식에도 빈칸</small></h2>
+    <h2>② 보건관리상태 <small>전월 기준 · 빈칸은 0으로 들어가요</small></h2>
     <div class="sub">근로자 인원</div>
     <div class="g3"><div><label>총인원</label><input id="nW" type="number" min="0"></div><div><label>채용</label><input id="nIn" type="number" min="0"></div><div><label>퇴직</label><input id="nOut" type="number" min="0"></div></div>
     <div class="sub">산업재해 (전월)</div>
@@ -466,7 +466,7 @@ function compose(ty){
 }
 
 // ---------- 양식 값 ----------
-const n = id => V(id);           // 빈칸이면 빈칸 그대로
+const n = id => V(id)===''?'0':V(id);   // 숫자 칸을 비워 두면 0으로
 function vals(){
   const y=Y(), m=M(), vd=V('vd'); const d=vd?+vd.split('-')[2]:'';
   const ny = m===12?y+1:y, nm = m===12?1:m+1;
@@ -675,6 +675,7 @@ $('type').add(new Option('— 업종 선택 —',''));
 for (const ty of Object.keys(D.types)) { $('type').add(new Option(ty,ty)); $('cType').add(new Option(ty,ty)); }
 $('typeGuide').innerHTML=Object.entries(D.types).map(([k,t])=>`<b>${esc(k)}</b> — ${esc(t.profile.split('의 특성')[0])}`).join('<br>');
 $('nurse').value=LS.get('nurse','');
+for (const id of NUM) $(id).placeholder='0';
 fillSiteList(); fillCustom(); fillLib(); onSite();
 if (inKakao) {
   if (/^https?:/.test(location.protocol) && !sessionStorage.getItem('kx')) { try{ sessionStorage.setItem('kx','1'); }catch(e){} location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href); }
