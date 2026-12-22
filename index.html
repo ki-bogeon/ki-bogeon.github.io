@@ -818,7 +818,10 @@ function draw(){
   </tbody></table>`;
   for (const id of ['eSum','eTop']) $(id).oninput=()=>{ cur[id==='eSum'?'summary':'topic']=$(id).innerText.replace(/\s+/g,' ').trim(); };
   $('eBody').oninput=()=>{ cur.lines=bodyLines(); };
+  fitForm();
 }
+function fitForm(){ const f=$('form'), p=f.parentElement; const cs=getComputedStyle(p); const w=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); f.style.zoom = w>0 && w<718 ? (w/718).toFixed(3) : ''; }
+addEventListener('resize',()=>fitForm());
 function bodyLines(){
   const el=$('eBody'); const out=[];
   for (const p of el.childNodes) { const t=(p.innerText??p.textContent??'').replace(/\u00a0/g,' '); t.split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>out.push(s)); }
@@ -883,7 +886,7 @@ async function makePdf(){
   const CW=718, MMX=10, MMY=5, PW=210-2*MMX, PHmm=297-2*MMY, PH=Math.floor(PHmm*CW/PW);   // Word 여백과 같게: 좌우 10mm, 위아래 5mm
   const host=document.createElement('div');
   host.style.cssText=`position:absolute;left:-20000px;top:0;width:${CW}px;background:#fff;`;
-  const f=$('form').cloneNode(true); f.removeAttribute('id');
+  const f=$('form').cloneNode(true); f.removeAttribute('id'); f.style.zoom='';
   f.querySelectorAll('[contenteditable]').forEach(e=>{e.removeAttribute('contenteditable');});
   f.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
   host.appendChild(f); document.body.appendChild(host);
@@ -920,7 +923,7 @@ function ready(){ if(!V('site')){ toast('사업장명을 넣어 주세요'); ret
 // ---------- PDF (인쇄 창 → PDF로 저장) ----------
 function printPdf(){
   const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
-  const clone=$('form').cloneNode(true); clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  const clone=$('form').cloneNode(true); clone.style.zoom=''; clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
   const w=window.open('','_blank'); if(!w){ toast('팝업이 막혀 있어요. 팝업을 허용해 주세요'); return; }
   w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(fname('pdf').replace(/\.pdf$/,''))}</title><style>${css}
    @page{size:A4;margin:5mm 10mm} html,body{background:#fff} body{margin:0} .form tr,.form p{break-inside:avoid}</style></head>
